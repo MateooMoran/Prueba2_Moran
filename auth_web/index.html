@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>PetAdopt - Autenticación</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, sans-serif; background:#f5f5f5; margin:0; }
+      .card { max-width:480px; margin:40px auto; background:white; padding:24px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); }
+      h1 { margin-top:0; }
+      .status { margin-top:16px; padding:12px; border-radius:8px; background:#eef; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div class="card">
+      <h1>PetAdopt</h1>
+      <p id="message">Procesando autenticación...</p>
+      <div id="details" class="status" hidden></div>
+    </div>
+    <script>
+      // Configura estos valores al desplegar en Vercel/Render/Railway
+      const SUPABASE_URL = 'https://TU_PROYECTO.supabase.co';
+      const SUPABASE_ANON_KEY = 'TU_ANON_KEY';
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      async function main() {
+        const params = new URLSearchParams(window.location.search);
+        const type = params.get('type'); // signup | magiclink | recovery
+        const code = params.get('code');
+
+        const messageEl = document.getElementById('message');
+        const detailsEl = document.getElementById('details');
+
+        if (!code) {
+          messageEl.textContent = 'No se encontró código de autenticación.';
+          return;
+        }
+
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          messageEl.textContent = 'Error al procesar la autenticación.';
+          detailsEl.hidden = false;
+          detailsEl.textContent = error.message;
+          return;
+        }
+
+        if (type === 'recovery') {
+          messageEl.textContent = 'Tu enlace de recuperación es válido. Ahora puedes cambiar tu contraseña en la app.';
+        } else {
+          messageEl.textContent = 'Tu correo fue confirmado correctamente. Ya puedes usar la app PetAdopt.';
+        }
+      }
+
+      main();
+    </script>
+  </body>
+</html>
