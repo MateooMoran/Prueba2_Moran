@@ -11,6 +11,12 @@
 ---------------------------------------------------------------
 alter table public.profiles enable row level security;
 
+-- Cada usuario puede crear su propio perfil
+create policy "Crear propio perfil"
+  on public.profiles
+  for insert
+  with check (auth.uid() = id);
+
 -- Cada usuario puede ver su propio perfil
 create policy "Ver propio perfil"
   on public.profiles

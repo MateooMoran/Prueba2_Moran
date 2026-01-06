@@ -50,4 +50,35 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() {
     return _dataSource.signOut();
   }
+
+  @override
+  Future<void> resetPassword(String email) {
+    return _dataSource.resetPassword(email);
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) {
+    return _dataSource.updatePassword(newPassword);
+  }
+
+  @override
+  Future<AppUser?> updateProfile({
+    String? name,
+    String? avatarUrl,
+    double? latitude,
+    double? longitude,
+    String? description,
+    String? phone,
+    String? role,
+  }) {
+    return _dataSource.updateProfile(
+      name: name,
+      avatarUrl: avatarUrl,
+      latitude: latitude,
+      longitude: longitude,
+      description: description,
+      phone: phone,
+      role: role,
+    );
+  }
 }

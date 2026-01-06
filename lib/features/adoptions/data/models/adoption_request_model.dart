@@ -8,6 +8,10 @@ class AdoptionRequestModel extends AdoptionRequest {
     required super.shelterId,
     required super.status,
     required super.createdAt,
+    super.petName,
+    super.petImageUrl,
+    super.shelterName,
+    super.adopterName,
   });
 
   factory AdoptionRequestModel.fromMap(Map<String, dynamic> map) {

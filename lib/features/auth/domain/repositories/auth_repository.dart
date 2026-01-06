@@ -14,4 +14,15 @@ abstract class AuthRepository {
     String password,
   );
   Future<void> signOut();
+  Future<void> resetPassword(String email);
+  Future<void> updatePassword(String newPassword);
+  Future<AppUser?> updateProfile({
+    String? name,
+    String? avatarUrl,
+    double? latitude,
+    double? longitude,
+    String? description,
+    String? phone,
+    String? role,
+  });
 }

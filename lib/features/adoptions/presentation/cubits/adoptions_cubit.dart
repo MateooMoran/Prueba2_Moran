@@ -37,6 +37,30 @@ class AdoptionsCubit extends Cubit<AdoptionsState> {
   Future<void> changeStatus(String requestId, String status) async {
     try {
       await _repository.updateStatus(requestId: requestId, status: status);
+
+      // Actualizar la lista en memoria para reflejar el nuevo estado
+      final currentState = state;
+      if (currentState is AdoptionsLoaded) {
+        final updated = currentState.requests
+            .map(
+              (req) => req.id == requestId
+                  ? AdoptionRequest(
+                      id: req.id,
+                      petId: req.petId,
+                      adopterId: req.adopterId,
+                      shelterId: req.shelterId,
+                      status: status,
+                      createdAt: req.createdAt,
+                      petName: req.petName,
+                      petImageUrl: req.petImageUrl,
+                      shelterName: req.shelterName,
+                      adopterName: req.adopterName,
+                    )
+                  : req,
+            )
+            .toList();
+        emit(AdoptionsLoaded(updated));
+      }
     } catch (_) {
       // se podría manejar mejor en UI
     }

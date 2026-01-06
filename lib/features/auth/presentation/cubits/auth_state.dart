@@ -9,7 +9,14 @@ abstract class AuthState extends Equatable {
 
 class AuthLoading extends AuthState {}
 
-class Unauthenticated extends AuthState {}
+class Unauthenticated extends AuthState {
+  final String? message;
+
+  const Unauthenticated({this.message});
+
+  @override
+  List<Object?> get props => [message];
+}
 
 class Authenticated extends AuthState {
   final AppUser user;

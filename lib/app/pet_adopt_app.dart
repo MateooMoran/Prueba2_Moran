@@ -7,36 +7,43 @@ class PetAdoptApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xFFFFA726); // naranja pastel
-    const secondary = Color(0xFF81C784); // verde pastel
-    const background = Color(0xFFFFFDF7); // blanco cálido
-
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primary,
-      primary: primary,
-      secondary: secondary,
-      background: background,
-      surface: Colors.white,
-      brightness: Brightness.light,
-    );
-
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'PetAdopt',
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: colorScheme,
-        scaffoldBackgroundColor: background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFFF6B9D), // Rosa amigable
+          secondary: const Color(0xFF4ECDC4), // Turquesa
+          tertiary: const Color(0xFFFFA07A), // Coral suave
+          surface: const Color(0xFFFFFBF8),
+          brightness: Brightness.light,
+        ),
+        scaffoldBackgroundColor: const Color(0xFFFFFBF8),
         appBarTheme: const AppBarTheme(
           elevation: 0,
           centerTitle: true,
+          backgroundColor: Color(0xFFFFFBF8),
+          titleTextStyle: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2D3436),
+          ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: primary,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
+            minimumSize: const Size.fromHeight(54),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            backgroundColor: const Color(0xFFFF6B9D),
+            foregroundColor: Colors.white,
+            elevation: 4,
+            shadowColor: const Color(0xFFFF6B9D).withOpacity(0.3),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
         ),
@@ -45,27 +52,53 @@ class PetAdoptApp extends StatelessWidget {
           fillColor: Colors.white,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Colors.grey.shade300),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: primary, width: 1.5),
+            borderSide: const BorderSide(color: Color(0xFFFF6B9D), width: 2),
           ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          labelStyle: const TextStyle(color: Color(0xFF74849A)),
         ),
         cardTheme: CardTheme(
-          color: Colors.white,
-          elevation: 2,
+          elevation: 3,
+          shadowColor: Colors.black.withOpacity(0.08),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
+          color: Colors.white,
         ),
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
+            fontSize: 26,
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: Color(0xFF2D3436),
+            letterSpacing: -0.5,
+          ),
+          titleLarge: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2D3436),
+          ),
+          titleMedium: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2D3436),
+          ),
+          bodyLarge: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF636E72),
+            height: 1.5,
           ),
           bodyMedium: TextStyle(
-            color: Colors.black87,
+            fontSize: 14,
+            color: Color(0xFF74849A),
+            height: 1.4,
           ),
         ),
       ),

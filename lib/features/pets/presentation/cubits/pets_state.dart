@@ -11,11 +11,21 @@ class PetsLoading extends PetsState {}
 
 class PetsLoaded extends PetsState {
   final List<Pet> pets;
+  final String? searchQuery;
+  final String? speciesFilter;
+  final String? sortBy;
+   final bool onlyFavorites;
 
-  const PetsLoaded(this.pets);
+  const PetsLoaded(
+    this.pets, {
+    this.searchQuery,
+    this.speciesFilter,
+    this.sortBy,
+    this.onlyFavorites = false,
+  });
 
   @override
-  List<Object?> get props => [pets];
+  List<Object?> get props => [pets, searchQuery, speciesFilter, sortBy, onlyFavorites];
 }
 
 class PetsError extends PetsState {

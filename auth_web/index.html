@@ -20,35 +20,110 @@
     </div>
     <script>
       // Configura estos valores al desplegar en Vercel/Render/Railway
-      const SUPABASE_URL = 'https://TU_PROYECTO.supabase.co';
-      const SUPABASE_ANON_KEY = 'TU_ANON_KEY';
-      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const SUPABASE_URL = 'https://rtaswffqquhhhbnjmawy.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0YXN3ZmZxcXVoaGhibmptYXd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzU5MjQ2NDMsImV4cCI6MjA1MTUwMDY0M30.T12l9l6v3LqL9DjqbEX5kX3EiHPo5U_PjEBSZlMkdAo';
+      
+      // Evitar conflicto con la variable global `supabase` del SDK
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       async function main() {
         const params = new URLSearchParams(window.location.search);
         const type = params.get('type'); // signup | magiclink | recovery
         const code = params.get('code');
+        const token_hash = params.get('token_hash');
+        const access_token = params.get('access_token');
+        const refresh_token = params.get('refresh_token');
+        const error = params.get('error');
+        const error_code = params.get('error_code');
+        const error_description = params.get('error_description');
 
         const messageEl = document.getElementById('message');
         const detailsEl = document.getElementById('details');
 
-        if (!code) {
-          messageEl.textContent = 'No se encontró código de autenticación.';
-          return;
-        }
-
-        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) {
-          messageEl.textContent = 'Error al procesar la autenticación.';
+        // Si Supabase ya envió un error en la URL (por ejemplo otp_expired)
+        if (error || error_code) {
+          console.warn('Error en parámetros de URL:', { error, error_code, error_description });
+          messageEl.textContent = '❌ El enlace ya no es válido.';
           detailsEl.hidden = false;
-          detailsEl.textContent = error.message;
+          if (error_code === 'otp_expired') {
+            detailsEl.textContent = 'El enlace de autenticación ha expirado. Solicita un nuevo correo desde la app.';
+          } else {
+            detailsEl.textContent = error_description || 'Ocurrió un problema con el enlace de autenticación.';
+          }
           return;
         }
 
-        if (type === 'recovery') {
-          messageEl.textContent = 'Tu enlace de recuperación es válido. Ahora puedes cambiar tu contraseña en la app.';
-        } else {
-          messageEl.textContent = 'Tu correo fue confirmado correctamente. Ya puedes usar la app PetAdopt.';
+        // Algunos flujos de verificación de correo pueden redirigir solo con type=signup
+        // y sin parámetros adicionales. En ese caso, asumimos que el correo ya fue verificado
+        // correctamente para evitar que el usuario se quede en "Procesando autenticación".
+        if (type === 'signup' && !code && !token_hash && !access_token && !refresh_token) {
+          messageEl.textContent = '✅ ¡Correo verificado correctamente!';
+          detailsEl.hidden = false;
+          detailsEl.textContent = 'Tu correo ya está confirmado. Ya puedes volver a la app PetAdopt e iniciar sesión.';
+          return;
+        }
+
+        // Si vienen tokens en la URL (OAuth), intentar abrir deep link de inmediato
+        if (access_token && refresh_token) {
+          messageEl.textContent = '✅ Autenticación exitosa. Redirigiendo a la app...';
+          const deepLink = `petadopt://auth-callback?access_token=${access_token}&refresh_token=${refresh_token}`;
+          
+          // Intentar abrir la app
+          setTimeout(() => {
+            window.location.href = deepLink;
+          }, 500);
+          
+          // Si después de 3 segundos sigue aquí, mostrar instrucciones
+          setTimeout(() => {
+            messageEl.textContent = '✅ Autenticación completada';
+            detailsEl.hidden = false;
+            detailsEl.innerHTML = 'Si la app no se abrió automáticamente, ábrela manualmente.<br>Tu sesión ya está activa.';
+          }, 3000);
+          return;
+        }
+
+        // Manejar confirmación por token_hash (método antiguo de Supabase)
+        if (token_hash && !code) {
+          messageEl.textContent = '✅ Tu correo fue confirmado correctamente. Ya puedes usar la app PetAdopt.';
+          return;
+        }
+
+        if (!code) {
+          messageEl.textContent = '❌ No se encontró código de autenticación en el enlace.';
+          detailsEl.hidden = false;
+          detailsEl.textContent = 'Por favor, usa el enlace completo del correo.';
+          return;
+        }
+
+        try {
+          const { data, error: exchangeError } = await supabaseClient.auth.exchangeCodeForSession(code);
+          
+          if (exchangeError) {
+            console.error('Error de Supabase:', exchangeError);
+            messageEl.textContent = '❌ Error al procesar la autenticación.';
+            detailsEl.hidden = false;
+            detailsEl.textContent = exchangeError.message || 'Error desconocido';
+            return;
+          }
+
+          if (type === 'recovery') {
+            messageEl.textContent = '✅ Tu enlace de recuperación es válido. Ahora puedes cambiar tu contraseña en la app.';
+          } else {
+            messageEl.textContent = '✅ ¡Correo confirmado! Ya puedes iniciar sesión en la app PetAdopt.';
+          }
+          
+          // Si es OAuth, intentar abrir deep link
+          if (data?.session) {
+            const deepLink = `petadopt://auth-callback?access_token=${data.session.access_token}&refresh_token=${data.session.refresh_token}`;
+            setTimeout(() => {
+              window.location.href = deepLink;
+            }, 1000);
+          }
+        } catch (err) {
+          console.error('Error general:', err);
+          messageEl.textContent = '❌ Ocurrió un error inesperado.';
+          detailsEl.hidden = false;
+          detailsEl.textContent = err.message || 'Error desconocido';
         }
       }
 
